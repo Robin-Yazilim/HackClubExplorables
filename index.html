@@ -1,27 +1,690 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <title>Integrals</title>
-        <link rel="icon" type="image/png" sizes="32x32" href="assets/integral_32x32.png">
+        <title>Dungeon Generator</title>
         <style>
             h1 {
                 font-family: 'Arial', sans-serif;
-                font-size: 36px;
+                font-size: 48px;
                 text-align: center;
                 margin-top: 50px;
                 color: rgb(255, 255, 255);
             }
-            p {
+            h2 {
                 font-family: 'Arial', sans-serif;
-                font-size: 18px;
+                font-size: 36px;
+                text-align: center;
+                margin-top: 100px;
+                color: rgb(255, 255, 255);
+            }
+            h6 {
+                font-family: 'Arial', sans-serif;
+                font-size: 24px;
                 text-align: center;
                 margin-top: 20px;
                 color: rgb(255, 255, 255);
             }
+            p {
+                font-family: 'Arial', sans-serif;
+                font-size: 24px;
+                text-align: left;
+                margin-top: 20px;
+                margin-left: 250px;
+                margin-right: 250px;
+                color: rgb(255, 255, 255);
+            }
+
+            /* BSP Dungeon Generator Styles */
+            .bsp-widget {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+                margin: 25px auto;
+                font-family: 'Arial', sans-serif;
+                color: rgb(255, 255, 255);
+            }
+            .bsp-canvas {
+                background-color: #000;
+                border: 2px solid #333;
+                display: block;
+                image-rendering: pixelated;
+            }
+            .bsp-controls {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                font-size: 14px;
+            }
+            .bsp-btn {
+                padding: 6px 14px;
+                background: #222;
+                color: #fff;
+                border: 1px solid #555;
+                cursor: pointer;
+                font-family: inherit;
+            }
+            .bsp-btn:hover {
+                background: #333;
+            }
+            .bsp-status {
+                font-size: 16px;
+                min-height: 20px;
+                color: #f0f0f0;
+            }
+            .bsp-speed-control {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                font-size: 14px;
+                color: #f0f0f0;
+            }
+            .bsp-speed-control input[type="range"] {
+                width: 180px;
+                cursor: pointer;
+                accent-color: #00ff88;
+            }
+            #bsp-anim-speed-value {
+                min-width: 44px;
+                text-align: left;
+            }
         </style>
     </head>
     <body style="background-color:rgb(116, 83, 24);">
-        <h1> How Do Integrals Work?</h1>
-        <p > In this page, I will try to explain how integrals work in a interactive and fun way.</p>
+        <h1>Dungeon Generation Algorithms</h1>
+        <h6>In this page, I will try to explain how different dungeon generation algorithms work.</h6>
+
+        <div class="bsp-widget">
+            <canvas id="bsp-canvas" class="bsp-canvas" width="500" height="500"></canvas>
+            <div class="bsp-controls">
+                <button id="bsp-generate" class="bsp-btn">Generate New Dungeon</button>
+            </div>
+        </div>
+
+        <h2>What is a dungeon generation algorithm?</h2>
+        <p>A dungeon generation algorithm is a set of rules and procedures used to create the layout of a dungeon in a video game. These algorithms help designers create complex and interesting environments without having to manually design each room and corridor.</p>
+
+        <h2>The BSP Dungeon Generation Algorithm</h2>
+
+        <div class="bsp-widget">
+            <canvas id="bsp-anim-canvas" class="bsp-canvas" width="500" height="500"></canvas>
+            <div id="bsp-anim-status" class="bsp-status">Starting rectangle...</div>
+            <div class="bsp-controls">
+                <button id="bsp-anim-generate" class="bsp-btn">Animate New Dungeon</button>
+                <button id="bsp-anim-replay" class="bsp-btn">Replay Steps</button>
+            </div>
+            <div class="bsp-speed-control">
+                <label for="bsp-anim-speed">Speed:</label>
+                <input id="bsp-anim-speed" type="range" min="0.25" max="4" step="0.25" value="1">
+                <span id="bsp-anim-speed-value">1x</span>
+            </div>
+        </div>
+
+        <p>The BSP (Binary Space Partitioning) dungeon generation algorithm works by recursively dividing the dungeon space into smaller sections called "leaves" and then carving out rooms and corridors within those sections. The algorithm starts with a large rectangular area and splits it into two smaller areas, either horizontally or vertically. This process continues until the leaves reach a minimum size, at which point rooms are created within each leaf. Finally, corridors are generated to connect the rooms, ensuring that the dungeon is fully connected.</p>
+
+        <script>
+            (() => {
+                // Shared Grid & BSP settings (50x50 tiles * 10px = 500x500 canvas)
+                const GRID_SIZE = 50;
+                const MIN_LEAF_SIZE = 10;
+                const MAX_LEAF_SIZE = 20;
+                const ROOM_PADDING = 2;
+
+                const DIRS = [
+                    [1, 0],  // East
+                    [0, 1],  // South
+                    [-1, 0], // West
+                    [0, -1]  // North
+                ];
+
+                const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+                // Builds a complete loop-free BSP dungeon and records every step for animation
+                function buildBspDungeon() {
+                    const grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(0));
+                    const tileId = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(-1));
+                    const roomList = [];
+                    const compParent = [];
+
+                    const splitSteps = [];
+                    const roomSteps = [];
+                    const corridorSteps = [];
+
+                    const find = (id) => {
+                        while (compParent[id] !== id) {
+                            compParent[id] = compParent[compParent[id]];
+                            id = compParent[id];
+                        }
+                        return id;
+                    };
+
+                    const union = (a, b) => {
+                        const ra = find(a);
+                        const rb = find(b);
+                        if (ra !== rb) compParent[rb] = ra;
+                    };
+
+                    function inspectNeighbors(x, y, leftRoot, rightRoot) {
+                        let leftCount = 0;
+                        let leftRoomCount = 0;
+                        let rightCount = 0;
+                        let rightRoomCount = 0;
+                        let otherCount = 0;
+                        let leftDir = -1;
+                        let leftTile = null;
+                        let rightTile = null;
+
+                        for (let d = 0; d < 4; d++) {
+                            const nx = x + DIRS[d][0];
+                            const ny = y + DIRS[d][1];
+                            if (nx < 0 || nx >= GRID_SIZE || ny < 0 || ny >= GRID_SIZE) continue;
+
+                            const id = tileId[ny][nx];
+                            if (id === -1) continue;
+
+                            const root = find(id);
+                            if (root === leftRoot) {
+                                leftCount++;
+                                if (grid[ny][nx] === 1) leftRoomCount++;
+                                leftDir = d;
+                                leftTile = { x: nx, y: ny, id };
+                            } else if (root === rightRoot) {
+                                rightCount++;
+                                if (grid[ny][nx] === 1) rightRoomCount++;
+                                rightTile = { x: nx, y: ny, id };
+                            } else {
+                                otherCount++;
+                            }
+                        }
+
+                        return {
+                            leftCount,
+                            leftRoomCount,
+                            rightCount,
+                            rightRoomCount,
+                            otherCount,
+                            leftDir,
+                            leftTile,
+                            rightTile
+                        };
+                    }
+
+                    function isRoomCorner(tile) {
+                        if (!tile || grid[tile.y][tile.x] !== 1) return false;
+                        const r = roomList[tile.id];
+                        const onEdgeX = tile.x === r.x || tile.x === r.x + r.w - 1;
+                        const onEdgeY = tile.y === r.y || tile.y === r.y + r.h - 1;
+                        return onEdgeX && onEdgeY;
+                    }
+
+                    function findCorridorPath(leftRoot, rightRoot, bounds, allowCorridor, strictSingleTouch) {
+                        const minX = bounds ? bounds.x : 0;
+                        const maxX = bounds ? bounds.x + bounds.w - 1 : GRID_SIZE - 1;
+                        const minY = bounds ? bounds.y : 0;
+                        const maxY = bounds ? bounds.y + bounds.h - 1 : GRID_SIZE - 1;
+
+                        const totalStates = GRID_SIZE * GRID_SIZE * 4;
+                        const bestDist = new Int32Array(totalStates).fill(1e9);
+                        const prevState = new Int32Array(totalStates).fill(-1);
+                        const buckets = [];
+                        let curCost = 0;
+
+                        const toStateIdx = (x, y, dir) => (y * GRID_SIZE + x) * 4 + dir;
+                        const push = (cost, state) => {
+                            if (!buckets[cost]) buckets[cost] = [];
+                            buckets[cost].push(state);
+                        };
+
+                        for (let y = minY; y <= maxY; y++) {
+                            for (let x = minX; x <= maxX; x++) {
+                                if (grid[y][x] !== 0) continue;
+                                const info = inspectNeighbors(x, y, leftRoot, rightRoot);
+
+                                if (info.otherCount > 0 || info.leftCount === 0) continue;
+                                if (!allowCorridor && info.leftRoomCount !== info.leftCount) continue;
+                                if (strictSingleTouch && info.leftCount !== 1) continue;
+
+                                if (info.rightCount > 0) {
+                                    const validRight =
+                                        (allowCorridor || info.rightRoomCount === info.rightCount) &&
+                                        (!strictSingleTouch || info.rightCount === 1);
+                                    if (validRight) return [{ x, y }];
+                                    continue;
+                                }
+
+                                const outDir = (info.leftDir + 2) % 4;
+                                const startCost = isRoomCorner(info.leftTile) ? 3 : 0;
+                                const sIdx = toStateIdx(x, y, outDir);
+
+                                if (startCost < bestDist[sIdx]) {
+                                    bestDist[sIdx] = startCost;
+                                    push(startCost, { x, y, dir: outDir, cost: startCost });
+                                }
+                            }
+                        }
+
+                        while (curCost < buckets.length) {
+                            const bucket = buckets[curCost];
+                            if (!bucket || bucket.length === 0) {
+                                curCost++;
+                                continue;
+                            }
+
+                            const cur = bucket.pop();
+                            const curIdx = toStateIdx(cur.x, cur.y, cur.dir);
+                            if (cur.cost > bestDist[curIdx]) continue;
+
+                            const info = inspectNeighbors(cur.x, cur.y, leftRoot, rightRoot);
+                            if (info.rightCount > 0) {
+                                const path = [];
+                                let trace = curIdx;
+                                while (trace !== -1) {
+                                    const cell = Math.floor(trace / 4);
+                                    path.push({ x: cell % GRID_SIZE, y: Math.floor(cell / GRID_SIZE) });
+                                    trace = prevState[trace];
+                                }
+                                return path.reverse();
+                            }
+
+                            for (let nd = 0; nd < 4; nd++) {
+                                if (nd === (cur.dir + 2) % 4) continue;
+                                const nx = cur.x + DIRS[nd][0];
+                                const ny = cur.y + DIRS[nd][1];
+
+                                if (nx < minX || nx > maxX || ny < minY || ny > maxY) continue;
+                                if (grid[ny][nx] !== 0) continue;
+
+                                const nInfo = inspectNeighbors(nx, ny, leftRoot, rightRoot);
+                                if (nInfo.otherCount > 0) continue;
+                                if (nInfo.leftCount > 0) continue;
+
+                                let stepCost = nd === cur.dir ? 1 : 5;
+
+                                if (nInfo.rightCount > 0) {
+                                    if (!allowCorridor && nInfo.rightRoomCount !== nInfo.rightCount) continue;
+                                    if (strictSingleTouch && nInfo.rightCount !== 1) continue;
+                                    if (isRoomCorner(nInfo.rightTile)) stepCost += 3;
+                                }
+
+                                const nextCost = cur.cost + stepCost;
+                                const nextIdx = toStateIdx(nx, ny, nd);
+                                if (nextCost < bestDist[nextIdx]) {
+                                    bestDist[nextIdx] = nextCost;
+                                    prevState[nextIdx] = curIdx;
+                                    push(nextCost, { x: nx, y: ny, dir: nd, cost: nextCost });
+                                }
+                            }
+                        }
+
+                        return null;
+                    }
+
+                    class Leaf {
+                        constructor(x, y, w, h) {
+                            this.x = x;
+                            this.y = y;
+                            this.w = w;
+                            this.h = h;
+                            this.left = null;
+                            this.right = null;
+                            this.roomId = null;
+                        }
+
+                        split() {
+                            if (this.left || this.right) return false;
+
+                            let splitH = Math.random() > 0.5;
+                            if (this.w > this.h && this.w / this.h >= 1.25) splitH = false;
+                            else if (this.h > this.w && this.h / this.w >= 1.25) splitH = true;
+
+                            const max = (splitH ? this.h : this.w) - MIN_LEAF_SIZE;
+                            if (max < MIN_LEAF_SIZE) return false;
+
+                            const splitPos = rand(MIN_LEAF_SIZE, max);
+
+                            if (splitH) {
+                                this.left = new Leaf(this.x, this.y, this.w, splitPos);
+                                this.right = new Leaf(this.x, this.y + splitPos, this.w, this.h - splitPos);
+                                splitSteps.push({
+                                    x1: this.x,
+                                    y1: this.y + splitPos,
+                                    x2: this.x + this.w,
+                                    y2: this.y + splitPos
+                                });
+                            } else {
+                                this.left = new Leaf(this.x, this.y, splitPos, this.h);
+                                this.right = new Leaf(this.x + splitPos, this.y, this.w - splitPos, this.h);
+                                splitSteps.push({
+                                    x1: this.x + splitPos,
+                                    y1: this.y,
+                                    x2: this.x + splitPos,
+                                    y2: this.y + this.h
+                                });
+                            }
+                            return true;
+                        }
+
+                        createRooms() {
+                            if (this.left || this.right) {
+                                if (this.left) this.left.createRooms();
+                                if (this.right) this.right.createRooms();
+                            } else {
+                                const maxW = Math.max(4, this.w - ROOM_PADDING * 2);
+                                const maxH = Math.max(4, this.h - ROOM_PADDING * 2);
+                                const roomW = rand(4, maxW);
+                                const roomH = rand(4, maxH);
+                                const roomX = this.x + rand(ROOM_PADDING, this.w - roomW - ROOM_PADDING);
+                                const roomY = this.y + rand(ROOM_PADDING, this.h - roomH - ROOM_PADDING);
+
+                                this.roomId = roomList.length;
+                                const room = { x: roomX, y: roomY, w: roomW, h: roomH };
+                                roomList.push(room);
+                                roomSteps.push(room);
+                                compParent.push(this.roomId);
+
+                                for (let y = roomY; y < roomY + roomH; y++) {
+                                    for (let x = roomX; x < roomX + roomW; x++) {
+                                        grid[y][x] = 1;
+                                        tileId[y][x] = this.roomId;
+                                    }
+                                }
+                            }
+                        }
+
+                        getAnyRoomId() {
+                            if (this.roomId !== null) return this.roomId;
+                            if (this.left) return this.left.getAnyRoomId();
+                            if (this.right) return this.right.getAnyRoomId();
+                            return -1;
+                        }
+
+                        connectSubtrees() {
+                            if (!this.left || !this.right) return;
+
+                            this.left.connectSubtrees();
+                            this.right.connectSubtrees();
+
+                            const leftRoot = find(this.left.getAnyRoomId());
+                            const rightRoot = find(this.right.getAnyRoomId());
+                            if (leftRoot === rightRoot) return;
+
+                            const path =
+                                findCorridorPath(leftRoot, rightRoot, this, false, true) ||
+                                findCorridorPath(leftRoot, rightRoot, this, true, true) ||
+                                findCorridorPath(leftRoot, rightRoot, null, true, true) ||
+                                findCorridorPath(leftRoot, rightRoot, null, true, false);
+
+                            if (path) {
+                                for (const cell of path) {
+                                    grid[cell.y][cell.x] = 2;
+                                    tileId[cell.y][cell.x] = leftRoot;
+                                }
+                                corridorSteps.push(path);
+                                union(leftRoot, rightRoot);
+                            }
+                        }
+                    }
+
+                    const root = new Leaf(0, 0, GRID_SIZE, GRID_SIZE);
+                    const leaves = [root];
+
+                    let didSplit = true;
+                    while (didSplit) {
+                        didSplit = false;
+                        for (const leaf of [...leaves]) {
+                            if (!leaf.left && !leaf.right) {
+                                if (leaf.w > MAX_LEAF_SIZE || leaf.h > MAX_LEAF_SIZE || Math.random() > 0.25) {
+                                    if (leaf.split()) {
+                                        leaves.push(leaf.left, leaf.right);
+                                        didSplit = true;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    root.createRooms();
+                    root.connectSubtrees();
+
+                    return { grid, splitSteps, roomSteps, corridorSteps };
+                }
+
+                // ==========================================
+                // 1. Top Canvas: Instant BSP Generator
+                // ==========================================
+                const mainCanvas = document.getElementById("bsp-canvas");
+                const mainCtx = mainCanvas.getContext("2d");
+                const mainBtn = document.getElementById("bsp-generate");
+                const MAIN_TILE = mainCanvas.width / GRID_SIZE;
+
+                function generateInstantDungeon() {
+                    const { grid } = buildBspDungeon();
+
+                    mainCtx.fillStyle = "#000";
+                    mainCtx.fillRect(0, 0, mainCanvas.width, mainCanvas.height);
+
+                    for (let y = 0; y < GRID_SIZE; y++) {
+                        for (let x = 0; x < GRID_SIZE; x++) {
+                            if (grid[y][x] === 1) {
+                                mainCtx.fillStyle = "#e0e0e0";
+                                mainCtx.fillRect(x * MAIN_TILE, y * MAIN_TILE, MAIN_TILE, MAIN_TILE);
+                            } else if (grid[y][x] === 2) {
+                                mainCtx.fillStyle = "#888888";
+                                mainCtx.fillRect(x * MAIN_TILE, y * MAIN_TILE, MAIN_TILE, MAIN_TILE);
+                            }
+                        }
+                    }
+                }
+
+                mainBtn.addEventListener("click", generateInstantDungeon);
+                generateInstantDungeon();
+
+                // ==========================================
+                // 2. BSP Section Canvas: Step-by-Step Animation
+                // ==========================================
+                const animCanvas = document.getElementById("bsp-anim-canvas");
+                const animCtx = animCanvas.getContext("2d");
+                const animStatus = document.getElementById("bsp-anim-status");
+                const animGenerateBtn = document.getElementById("bsp-anim-generate");
+                const animReplayBtn = document.getElementById("bsp-anim-replay");
+                const animSpeedSlider = document.getElementById("bsp-anim-speed");
+                const animSpeedValue = document.getElementById("bsp-anim-speed-value");
+                const ANIM_TILE = animCanvas.width / GRID_SIZE;
+
+                let currentAnimData = buildBspDungeon();
+                let animTimer = null;
+                let activeTick = null;
+                let remainingBaseMs = 0;
+                let lastScheduleTime = 0;
+                let animSpeed = parseFloat(animSpeedSlider.value);
+
+                function scheduleTick(baseMs) {
+                    clearTimeout(animTimer);
+                    remainingBaseMs = baseMs;
+                    lastScheduleTime = performance.now();
+                    animTimer = setTimeout(() => {
+                        animTimer = null;
+                        if (activeTick) activeTick();
+                    }, Math.max(4, Math.round(baseMs / animSpeed)));
+                }
+
+                function drawAnimFrame({ splitCount, highlightSplit, roomCount, corridorTiles, showPartitions }) {
+                    animCtx.fillStyle = "#000";
+                    animCtx.fillRect(0, 0, animCanvas.width, animCanvas.height);
+
+                    // Draw placed rooms
+                    for (let i = 0; i < roomCount; i++) {
+                        const r = currentAnimData.roomSteps[i];
+                        animCtx.fillStyle = "#e0e0e0";
+                        animCtx.fillRect(
+                            r.x * ANIM_TILE,
+                            r.y * ANIM_TILE,
+                            r.w * ANIM_TILE,
+                            r.h * ANIM_TILE
+                        );
+                    }
+
+                    // Draw carved corridor tiles
+                    animCtx.fillStyle = "#888888";
+                    for (const cell of corridorTiles) {
+                        animCtx.fillRect(cell.x * ANIM_TILE, cell.y * ANIM_TILE, ANIM_TILE, ANIM_TILE);
+                    }
+
+                    // Draw starting rectangle border & BSP split lines
+                    if (showPartitions) {
+                        animCtx.strokeStyle = "rgba(0, 255, 136, 0.7)";
+                        animCtx.lineWidth = 2;
+                        animCtx.strokeRect(1, 1, animCanvas.width - 2, animCanvas.height - 2);
+
+                        for (let i = 0; i < splitCount; i++) {
+                            const s = currentAnimData.splitSteps[i];
+                            const isNewest = highlightSplit && i === splitCount - 1;
+                            animCtx.strokeStyle = isNewest ? "#ffff66" : "rgba(0, 255, 136, 0.55)";
+                            animCtx.lineWidth = isNewest ? 2.5 : 1.5;
+                            animCtx.beginPath();
+                            animCtx.moveTo(s.x1 * ANIM_TILE, s.y1 * ANIM_TILE);
+                            animCtx.lineTo(s.x2 * ANIM_TILE, s.y2 * ANIM_TILE);
+                            animCtx.stroke();
+                        }
+                    }
+                }
+
+                function playAnimation() {
+                    clearTimeout(animTimer);
+                    animTimer = null;
+
+                    const { splitSteps, roomSteps, corridorSteps } = currentAnimData;
+                    let phase = "start";
+                    let splitIdx = 0;
+                    let roomIdx = 0;
+                    let corrIdx = 0;
+                    let corrTileIdx = 0;
+                    const drawnCorridorTiles = [];
+
+                    function tick() {
+                        if (phase === "start") {
+                            animStatus.textContent = "Step 1: Starting with one large rectangle";
+                            drawAnimFrame({
+                                splitCount: 0,
+                                highlightSplit: false,
+                                roomCount: 0,
+                                corridorTiles: [],
+                                showPartitions: true
+                            });
+                            phase = "splits";
+                            scheduleTick(700);
+                        } else if (phase === "splits") {
+                            if (splitIdx < splitSteps.length) {
+                                splitIdx++;
+                                animStatus.textContent = `Step 2: Splitting space into sections (${splitIdx}/${splitSteps.length})`;
+                                drawAnimFrame({
+                                    splitCount: splitIdx,
+                                    highlightSplit: true,
+                                    roomCount: 0,
+                                    corridorTiles: [],
+                                    showPartitions: true
+                                });
+                                scheduleTick(280);
+                            } else {
+                                phase = "rooms";
+                                scheduleTick(450);
+                            }
+                        } else if (phase === "rooms") {
+                            if (roomIdx < roomSteps.length) {
+                                roomIdx++;
+                                animStatus.textContent = `Step 3: Placing rooms inside leaves (${roomIdx}/${roomSteps.length})`;
+                                drawAnimFrame({
+                                    splitCount: splitSteps.length,
+                                    highlightSplit: false,
+                                    roomCount: roomIdx,
+                                    corridorTiles: [],
+                                    showPartitions: true
+                                });
+                                scheduleTick(220);
+                            } else {
+                                phase = "corridors";
+                                scheduleTick(450);
+                            }
+                        } else if (phase === "corridors") {
+                            if (corrIdx < corridorSteps.length) {
+                                const path = corridorSteps[corrIdx];
+                                drawnCorridorTiles.push(path[corrTileIdx]);
+                                corrTileIdx++;
+
+                                animStatus.textContent = `Step 4: Connecting sections with corridors (${corrIdx + 1}/${corridorSteps.length})`;
+                                drawAnimFrame({
+                                    splitCount: splitSteps.length,
+                                    highlightSplit: false,
+                                    roomCount: roomSteps.length,
+                                    corridorTiles: drawnCorridorTiles,
+                                    showPartitions: true
+                                });
+
+                                if (corrTileIdx >= path.length) {
+                                    corrIdx++;
+                                    corrTileIdx = 0;
+                                    scheduleTick(220);
+                                } else {
+                                    scheduleTick(25);
+                                }
+                            } else {
+                                phase = "done";
+                                scheduleTick(500);
+                            }
+                        } else if (phase === "done") {
+                            activeTick = null;
+                            animStatus.textContent = "Complete! Partition lines hidden to show the final dungeon.";
+                            drawAnimFrame({
+                                splitCount: splitSteps.length,
+                                highlightSplit: false,
+                                roomCount: roomSteps.length,
+                                corridorTiles: drawnCorridorTiles,
+                                showPartitions: false
+                            });
+                        }
+                    }
+
+                    activeTick = tick;
+                    tick();
+                }
+
+                animSpeedSlider.addEventListener("input", () => {
+                    const oldSpeed = animSpeed;
+                    animSpeed = parseFloat(animSpeedSlider.value);
+                    animSpeedValue.textContent = `${animSpeed}x`;
+
+                    // Immediately reschedule the active step so speed changes feel instant
+                    if (animTimer !== null && activeTick) {
+                        const elapsed = performance.now() - lastScheduleTime;
+                        remainingBaseMs = Math.max(0, remainingBaseMs - elapsed * oldSpeed);
+                        scheduleTick(remainingBaseMs);
+                    }
+                });
+
+                animGenerateBtn.addEventListener("click", () => {
+                    currentAnimData = buildBspDungeon();
+                    playAnimation();
+                });
+
+                animReplayBtn.addEventListener("click", () => {
+                    playAnimation();
+                });
+
+                // Start the animation automatically when the user scrolls to this canvas
+                if ("IntersectionObserver" in window) {
+                    let hasAutoPlayed = false;
+                    const observer = new IntersectionObserver((entries) => {
+                        if (entries[0].isIntersecting && !hasAutoPlayed) {
+                            hasAutoPlayed = true;
+                            playAnimation();
+                            observer.disconnect();
+                        }
+                    }, { threshold: 0.4 });
+                    observer.observe(animCanvas);
+                } else {
+                    playAnimation();
+                }
+            })();
+        </script>
     </body>
 </html>

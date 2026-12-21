@@ -178,7 +178,7 @@
             </div>
         </div>
 
-        <p>The Binary Space Partitioning (BSP) algorithm works by dividing the map into smaller rectangles. This is achieved by continuously dividing rectangles until they become small enough to fit rooms inside them. When they reach the preferred size, a room is placed inside each rectangle. Finally, a corridor is generated between the rooms, ensuring every room is connected and traversable for the player.</p>
+        <p>The Binary Space Partitioning (BSP) algorithm works by dividing the map into smaller rectangles. This is achieved by continuously dividing rectangles into 2 parts until they become small enough to fit rooms inside them. When they reach the preferred size, a room is placed inside each rectangle. Finally, a corridor is generated between the rooms, ensuring every room is connected and traversable for the player.</p>
 
         <h2> The Drunkard's Walk Algorithm</h2>
 
@@ -522,11 +522,7 @@
                             const rightRoot = find(this.right.getAnyRoomId());
                             if (leftRoot === rightRoot) return;
 
-                            const path =
-                                findCorridorPath(leftRoot, rightRoot, this, false, true) ||
-                                findCorridorPath(leftRoot, rightRoot, this, true, true) ||
-                                findCorridorPath(leftRoot, rightRoot, null, true, true) ||
-                                findCorridorPath(leftRoot, rightRoot, null, true, false);
+                            const path = findCorridorPath(leftRoot, rightRoot, this, false, true) || findCorridorPath(leftRoot, rightRoot, this, true, true) || findCorridorPath(leftRoot, rightRoot, null, true, true) || findCorridorPath(leftRoot, rightRoot, null, true, false);
 
                             if (path) {
                                 for (const cell of path) {

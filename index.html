@@ -179,7 +179,7 @@
             </div>
         </div>
 
-        <p>The Binary Space Partitioning (BSP) map generation algorithm functions by recursively partitioning the map area to create smaller areas known as "leaves." Then rooms and hallways are sculpted from the leaves. The algorithm begins with a large rectangle and divides it into two smaller rectangles; either by horizontal or vertical split. The process goes on until the leaves reach a minimum size, at which room construction begins within the leaves. Finally, corridors are generated to connect the rooms, ensuring that the map is fully connected. This algorithm is widely used for generating dungeons.</p>
+        <p>The Binary Space Partitioning (BSP) map generation algorithm continuously divides the whole map area to create smaller areas known as "leaves." Then the rooms and hallways are placed in each of the leaves. The algorithm begins with a large rectangle and divides it into two smaller rectangles; either by horizontal or vertical split. this process goes on until the leaves reach a minimum size, at which room construction begins within the leaves. Finally, corridors are generated to connect the rooms, ensuring that the map is fully connected and the player can navigate between them. This algorithm is widely used for generating dungeons.</p>
 
         <h2> The Drunkard's Walk Algorithm</h2>
 
@@ -204,9 +204,9 @@
             </div>
         </div>
 
-        <p>Drunkard's Walk algorithm is an example of a random walk algorithm used to create maps. In this algorithm, a "drunkard" wanders randomly in a grid. The algorithm begins by placing a walker in the middle of the grid and moving it randomly in one of the four possible directions (up, down, left, or right). The walker moves around carving floor tiles to create a cave-like shape. The process continues until either the predetermined number of floor tiles is created or the maximum number of steps is achieved.</p>
-
-        <h2>Prim's Algorithm</h2>
+        <p>Drunkard's walk algorithm consists of a walker (drunkard) and an area it can carve out. In this algorithm the walker picks one of the 4 cardinal directions and takes a step towards that direction. With every step it takes it carves out the position it is currently occupying and continues to do so until either he carves out the targeted number of tiles or it has taken the maximum amount of steps it can take. At any point if it reaches the edge of the carvable field for that turn the movement option that will make it escape the field is disabled. Because of its unpredictable nature this algorithm is commonly used to generate shapeless caves.</p>
+        
+            <h2>Prim's Algorithm</h2>
 
         <div class="bsp-widget">
                     <canvas id="prim-anim-canvas" class="bsp-canvas" width="500" height="500"></canvas>
@@ -231,8 +231,7 @@
                     </div>
             </div>
 
-        <p>Prim's algorithm is an algorithm for generating mazes that generates a maze by taking a grid of walls and carving out passages in them. The process starts by randomly choosing one of the cells and adding the walls of that cell to a list. Thereafter, the algorithm picks up a wall at random from the list and determines whether that wall can be turned into a passage without creating any loops. Once the algorithm confirms that this is possible, the wall is deleted from the list and the neighboring cell is added to the list of walls.</p>
-        
+        <p>Prim's algorithm works by starting at a random cell and then adding its neighboring cells to a list. Each step it picks a random cell from the list and checks if it can be carved without creating a loop or breaking other rules. after it does the carving it adds the neighboring cells to the list and the cycle continues. when it reaches the end of the map the edges are not be able to be added to the list. this loop stops when there are no more cells to add to the list and the list is empty.</p>
         <h5> Thank you for checking out my site!  </h5>
         <p> Created for The Hack Club Explorables Challenge</p>
         <p> Made by Kerem from <a href="https://robin8263.com/" target="_blank" rel="noopener noreferrer"style="color: rgb(180, 140, 100);">Robin-Yazilim</a> </p>

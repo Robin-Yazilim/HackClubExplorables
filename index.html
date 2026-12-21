@@ -1,36 +1,47 @@
 <!DOCTYPE html>
 <html>
     <head>
+        <link rel="icon" type="image/png" sizes="64x64" href="assets/icon3.png">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap" rel="stylesheet">
         <title>Dungeon Generator</title>
         <style>
+            body {
+            background-color: rgb(116, 83, 24);
+            }
+
             h1 {
-                font-family: 'Arial', sans-serif;
+                font-family: 'Press Start 2P', monospace;
                 font-size: 48px;
                 text-align: center;
                 margin-top: 50px;
                 color: rgb(255, 255, 255);
+                transform: scaleX(0.85);
+                transform-origin: center;
             }
             h2 {
-                font-family: 'Arial', sans-serif;
+                font-family: 'Press Start 2P', monospace;
                 font-size: 36px;
                 text-align: center;
                 margin-top: 100px;
                 color: rgb(255, 255, 255);
+                transform: scaleX(0.85);
+                transform-origin: center;
             }
             h6 {
-                font-family: 'Arial', sans-serif;
+                font-family: 'JetBrains Mono', monospace;
                 font-size: 24px;
                 text-align: center;
                 margin-top: 20px;
                 color: rgb(255, 255, 255);
             }
             p {
-                font-family: 'Arial', sans-serif;
+                font-family: 'JetBrains Mono', monospace;
                 font-size: 24px;
                 text-align: left;
                 margin-top: 20px;
-                margin-left: 250px;
-                margin-right: 250px;
+                max-width: 780px; margin: 20px auto; padding: 0 20px;
                 color: rgb(255, 255, 255);
             }
 
@@ -41,7 +52,7 @@
                 align-items: center;
                 gap: 10px;
                 margin: 25px auto;
-                font-family: 'Arial', sans-serif;
+                font-family: 'JetBrains Mono', monospace;
                 color: rgb(255, 255, 255);
             }
             .bsp-canvas {
@@ -88,11 +99,52 @@
                 min-width: 44px;
                 text-align: left;
             }
+            #bsp-anim-speed-value,
+            #dw-anim-speed-value {
+                min-width: 44px;
+                text-align: left;
+            }
+            #dw-anim-controls input[type="number"] {
+                width: 82px;
+                padding: 4px 6px;
+                background-color: #222;
+                color: #fff;
+                border: 1px solid #555;
+                font-family: inherit;
+                font-size: 14px;
+                color-scheme: dark;
+            }
+            #bsp-anim-speed-value,
+            #dw-anim-speed-value,
+            #prim-anim-speed-value {
+                min-width: 44px;
+                text-align: left;
+            }
+            #prim-anim-canvas {
+                cursor: default;
+            }
+            #prim-anim-canvas.is-clickable {
+                cursor: crosshair;
+            }
+            .prim-select {
+                padding: 5px 8px;
+                background-color: #222;
+                color: #fff;
+                border: 1px solid #555;
+                font-family: inherit;
+                font-size: 14px;
+                color-scheme: dark;
+                cursor: pointer;
+            }
+            .prim-start-hint {
+                font-size: 13px;
+                color: #d0d0d0;
+            }
         </style>
     </head>
-    <body style="background-color:rgb(116, 83, 24);">
-        <h1>Dungeon Generation Algorithms</h1>
-        <h6>In this page, I will try to explain how different dungeon generation algorithms work.</h6>
+    <body>
+        <h1>Map Generation Algorithms</h1>
+        <h6>In this page, I will try to explain how different map generation algorithms work.</h6>
 
         <div class="bsp-widget">
             <canvas id="bsp-canvas" class="bsp-canvas" width="500" height="500"></canvas>
@@ -101,10 +153,10 @@
             </div>
         </div>
 
-        <h2>What is a dungeon generation algorithm?</h2>
-        <p>A dungeon generation algorithm is a set of rules and procedures used to create the layout of a dungeon in a video game. These algorithms help designers create complex and interesting environments without having to manually design each room and corridor.</p>
+        <h2>What is a map generation algorithm?</h2>
+        <p>A map generation algorithm is an algorithm that creates the layout of a map in a video game. This algorithm assists designers in designing an interesting and complex environment without having to design each room and corridor. This also makes each run different.</p>
 
-        <h2>The BSP Dungeon Generation Algorithm</h2>
+        <h2>The BSP Generation Algorithm</h2>
 
         <div class="bsp-widget">
             <canvas id="bsp-anim-canvas" class="bsp-canvas" width="500" height="500"></canvas>
@@ -120,7 +172,59 @@
             </div>
         </div>
 
-        <p>The BSP (Binary Space Partitioning) dungeon generation algorithm works by recursively dividing the dungeon space into smaller sections called "leaves" and then carving out rooms and corridors within those sections. The algorithm starts with a large rectangular area and splits it into two smaller areas, either horizontally or vertically. This process continues until the leaves reach a minimum size, at which point rooms are created within each leaf. Finally, corridors are generated to connect the rooms, ensuring that the dungeon is fully connected.</p>
+        <p>The Binary Space Partitioning (BSP) map generation algorithm functions by recursively partitioning the map area to create smaller areas known as "leaves." Then rooms and hallways are sculpted from the leaves. The algorithm begins with a large rectangle and divides it into two smaller rectangles; either by horizontal or vertical split. The process goes on until the leaves reach a minimum size, at which room construction begins within the leaves. Finally, corridors are generated to connect the rooms, ensuring that the map is fully connected. This algorithm is widely used for generating dungeons.</p>
+
+        <h2> The Drunkard's Walk Algorithm</h2>
+
+<div class="bsp-widget">
+            <canvas id="dw-anim-canvas" class="bsp-canvas" width="500" height="500"></canvas>
+            <div id="dw-anim-status" class="bsp-status">Starting walker in the center...</div>
+            <div class="bsp-controls">
+                <button id="dw-anim-generate" class="bsp-btn">Animate New Cave</button>
+                <button id="dw-anim-replay" class="bsp-btn">Replay Steps</button>
+            </div>
+            <div class="bsp-speed-control">
+                <label for="dw-anim-speed">Speed:</label>
+                <input id="dw-anim-speed" type="range" min="0.25" max="4" step="0.25" value="1">
+                <span id="dw-anim-speed-value">1x</span>
+            </div>
+            <div id="dw-anim-controls" class="bsp-controls">
+                <label for="dw-anim-target-floors">Target Carved Tiles:</label>
+                <input id="dw-anim-target-floors" type="number" min="1" max="2304" value="600">
+
+                <label for="dw-anim-max-steps">Max Steps:</label>
+                <input id="dw-anim-max-steps" type="number" min="1" max="100000" value="5000">
+            </div>
+        </div>
+
+        <p>Drunkard's Walk algorithm is an example of a random walk algorithm used to create maps. In this algorithm, a "drunkard" wanders randomly in a grid. The algorithm begins by placing a walker in the middle of the grid and moving it randomly in one of the four possible directions (up, down, left, or right). The walker moves around carving floor tiles to create a cave-like shape. The process continues until either the predetermined number of floor tiles is created or the maximum number of steps is achieved.</p>
+
+        <h2>Prim's Algorithm</h2>
+
+        <div class="bsp-widget">
+                    <canvas id="prim-anim-canvas" class="bsp-canvas" width="500" height="500"></canvas>
+                    <div id="prim-anim-status" class="bsp-status">Starting from a random cell...</div>
+                    <div class="bsp-controls">
+                        <button id="prim-anim-generate" class="bsp-btn">Animate New Maze</button>
+                        <button id="prim-anim-replay" class="bsp-btn">Replay Steps</button>
+                    </div>
+                    <div class="bsp-speed-control">
+                        <label for="prim-anim-speed">Speed:</label>
+                        <input id="prim-anim-speed" type="range" min="0.25" max="4" step="0.25" value="1">
+                        <span id="prim-anim-speed-value">1x</span>
+                    </div>
+                    <div class="bsp-controls">
+                        <label for="prim-start-mode">Start:</label>
+                        <select id="prim-start-mode" class="prim-select">
+                            <option value="random">Random</option>
+                            <option value="center">Center</option>
+                            <option value="custom">Click on Canvas</option>
+                        </select>
+                        <span id="prim-start-hint" class="prim-start-hint">(Or click any cell)</span>
+                    </div>
+            </div>
+
+        <p>Prim's algorithm is a maze generation algorithm that creates a maze by starting with a grid of walls and carving out passages. The algorithm begins by selecting a random starting cell and adding its walls to a list. Then, it randomly selects a wall from the list and checks if it can be carved into a passage without creating loops. If it can, the wall is removed, and the adjacent cell is added to the list of walls. This process continues until all cells have been visited, resulting in a perfect maze with no loops.</p>
 
         <script>
             (() => {
@@ -686,5 +790,568 @@
                 }
             })();
         </script>
-    </body>
-</html>
+        <script>
+            (() => {
+                const canvas = document.getElementById("dw-anim-canvas");
+                const ctx = canvas.getContext("2d");
+                const statusEl = document.getElementById("dw-anim-status");
+                const generateBtn = document.getElementById("dw-anim-generate");
+                const replayBtn = document.getElementById("dw-anim-replay");
+                const speedSlider = document.getElementById("dw-anim-speed");
+                const speedValue = document.getElementById("dw-anim-speed-value");
+                const targetFloorsInput = document.getElementById("dw-anim-target-floors");
+                const maxStepsInput = document.getElementById("dw-anim-max-steps");
+
+                const GRID_SIZE = 50;
+                const TILE_SIZE = canvas.width / GRID_SIZE;
+                const DEFAULT_TARGET_FLOORS = 600;
+                const DEFAULT_MAX_STEPS = 5000;
+                const BASE_STEPS_PER_SEC = 120; // Animation speed at 1x
+
+                const DIRS = [
+                    [1, 0],  // East
+                    [0, 1],  // South
+                    [-1, 0], // West
+                    [0, -1]  // North
+                ];
+
+                function getWalkConfig() {
+                    const maxInteriorTiles = (GRID_SIZE - 2) * (GRID_SIZE - 2);
+                    const parsedTarget = parseInt(targetFloorsInput?.value, 10);
+                    const parsedMaxSteps = parseInt(maxStepsInput?.value, 10);
+
+                    const targetFloors = Number.isFinite(parsedTarget) && parsedTarget >= 1
+                        ? Math.min(parsedTarget, maxInteriorTiles)
+                        : DEFAULT_TARGET_FLOORS;
+
+                    const maxSteps = Number.isFinite(parsedMaxSteps) && parsedMaxSteps >= 1
+                        ? parsedMaxSteps
+                        : DEFAULT_MAX_STEPS;
+
+                    if (targetFloorsInput) targetFloorsInput.value = targetFloors;
+                    if (maxStepsInput) maxStepsInput.value = maxSteps;
+
+                    return { targetFloors, maxSteps };
+                }
+
+                // Pre-computes a complete Drunkard's Walk so it can be animated and replayed
+                function buildDrunkardWalk(targetFloors, maxSteps) {
+                    const grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(0));
+                    let x = Math.floor(GRID_SIZE / 2);
+                    let y = Math.floor(GRID_SIZE / 2);
+
+                    grid[y][x] = 1;
+                    let carved = 1;
+                    const steps = [{ x, y, carved }];
+
+                    while (carved < targetFloors && steps.length < maxSteps) {
+                        const [dx, dy] = DIRS[Math.floor(Math.random() * 4)];
+                        const nx = x + dx;
+                        const ny = y + dy;
+
+                        // Keep a 1-tile solid border around the canvas edges
+                        if (nx >= 1 && nx < GRID_SIZE - 1 && ny >= 1 && ny < GRID_SIZE - 1) {
+                            x = nx;
+                            y = ny;
+                            if (grid[y][x] === 0) {
+                                grid[y][x] = 1;
+                                carved++;
+                            }
+                            steps.push({ x, y, carved });
+                        }
+                    }
+
+                    return {
+                        steps,
+                        totalCarved: carved,
+                        targetFloors,
+                        maxSteps,
+                        reachedTarget: carved >= targetFloors
+                    };
+                }
+
+                let currentWalk = (() => {
+                    const { targetFloors, maxSteps } = getWalkConfig();
+                    return buildDrunkardWalk(targetFloors, maxSteps);
+                })();
+                let animSpeed = parseFloat(speedSlider.value);
+                let rafId = null;
+                let hasAutoPlayed = false;
+
+                function drawFrame(carvedCells, walker, isDone) {
+                    ctx.fillStyle = "#000";
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                    // Draw carved floor tiles
+                    ctx.fillStyle = "#e0e0e0";
+                    for (const cell of carvedCells) {
+                        ctx.fillRect(cell.x * TILE_SIZE, cell.y * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+                    }
+
+                    // Draw the active "drunkard" walker in bright green while running
+                    if (!isDone && walker) {
+                        ctx.fillStyle = "#00ff88";
+                        ctx.fillRect(walker.x * TILE_SIZE, walker.y * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+                    }
+                }
+
+                function playAnimation() {
+                    if (rafId !== null) cancelAnimationFrame(rafId);
+
+                    const { steps, totalCarved, targetFloors, maxSteps, reachedTarget } = currentWalk;
+                    const visited = new Uint8Array(GRID_SIZE * GRID_SIZE);
+                    const carvedCells = [];
+
+                    let stepIdx = 0;
+                    let accumulator = 0;
+                    let lastTime = performance.now();
+
+                    const recordCell = (x, y) => {
+                        const idx = y * GRID_SIZE + x;
+                        if (!visited[idx]) {
+                            visited[idx] = 1;
+                            carvedCells.push({ x, y });
+                        }
+                    };
+
+                    recordCell(steps[0].x, steps[0].y);
+                    drawFrame(carvedCells, steps[0], false);
+
+                    function frame(now) {
+                        const dt = Math.min(0.1, (now - lastTime) / 1000);
+                        lastTime = now;
+                        accumulator += dt * BASE_STEPS_PER_SEC * animSpeed;
+
+                        while (accumulator >= 1 && stepIdx < steps.length - 1) {
+                            accumulator -= 1;
+                            stepIdx++;
+                            recordCell(steps[stepIdx].x, steps[stepIdx].y);
+                        }
+
+                        const current = steps[stepIdx];
+                        const isDone = stepIdx >= steps.length - 1;
+
+                        drawFrame(carvedCells, current, isDone);
+
+                        if (isDone) {
+                            statusEl.textContent = reachedTarget
+                                ? `Complete! Carved ${totalCarved} floor tiles in ${steps.length} steps.`
+                                : `Stopped at max steps (${maxSteps}): Carved ${totalCarved}/${targetFloors} tiles in ${steps.length} steps.`;
+                            rafId = null;
+                        } else {
+                            statusEl.textContent = `Walking... Carved ${current.carved}/${targetFloors} tiles (Step ${stepIdx + 1}/${maxSteps})`;
+                            rafId = requestAnimationFrame(frame);
+                        }
+                    }
+
+                    rafId = requestAnimationFrame(frame);
+                }
+
+                speedSlider.addEventListener("input", () => {
+                    animSpeed = parseFloat(speedSlider.value);
+                    speedValue.textContent = `${animSpeed}x`;
+                });
+
+                generateBtn.addEventListener("click", () => {
+                    hasAutoPlayed = true;
+                    const { targetFloors, maxSteps } = getWalkConfig();
+                    currentWalk = buildDrunkardWalk(targetFloors, maxSteps);
+                    playAnimation();
+                });
+
+                replayBtn.addEventListener("click", () => {
+                    hasAutoPlayed = true;
+                    playAnimation();
+                });
+
+                // Start animating automatically when the user scrolls down to this section
+                if ("IntersectionObserver" in window) {
+                    const observer = new IntersectionObserver((entries) => {
+                        if (entries[0].isIntersecting && !hasAutoPlayed) {
+                            hasAutoPlayed = true;
+                            playAnimation();
+                            observer.disconnect();
+                        }
+                    }, { threshold: 0.4 });
+                    observer.observe(canvas);
+                } else {
+                    playAnimation();
+                }
+            })();
+        </script>
+        <script>
+            (() => {
+                const canvas = document.getElementById("prim-anim-canvas");
+                const ctx = canvas.getContext("2d");
+                const statusEl = document.getElementById("prim-anim-status");
+                const generateBtn = document.getElementById("prim-anim-generate");
+                const replayBtn = document.getElementById("prim-anim-replay");
+                const speedSlider = document.getElementById("prim-anim-speed");
+                const speedValue = document.getElementById("prim-anim-speed-value");
+                const startModeSelect = document.getElementById("prim-start-mode");
+                const startHint = document.getElementById("prim-start-hint");
+
+                // Odd grid size creates crisp alternating cells (odd indices) and walls (even indices)
+                const GRID_SIZE = 31; // 15 x 15 = 225 maze cells
+                const CELLS_PER_SIDE = (GRID_SIZE - 1) / 2;
+                const TILE_SIZE = Math.floor(canvas.width / GRID_SIZE); // 16px
+                const OFFSET = Math.floor((canvas.width - GRID_SIZE * TILE_SIZE) / 2); // 2px border
+                const TOTAL_CELLS = CELLS_PER_SIDE * CELLS_PER_SIDE;
+                const BASE_STEPS_PER_SEC = 40; // Animation speed at 1x
+
+                const DIRS = [
+                    [1, 0],  // East
+                    [0, 1],  // South
+                    [-1, 0], // West
+                    [0, -1]  // North
+                ];
+
+                const toKey = (x, y) => y * GRID_SIZE + x;
+                const formatCellLabel = (cell) => `(${(cell.x - 1) / 2 + 1}, ${(cell.y - 1) / 2 + 1})`;
+                const isClickMode = () => startModeSelect.value === "custom";
+
+                function getRandomStartCell() {
+                    return {
+                        x: 1 + Math.floor(Math.random() * CELLS_PER_SIDE) * 2,
+                        y: 1 + Math.floor(Math.random() * CELLS_PER_SIDE) * 2
+                    };
+                }
+
+                function getCenterStartCell() {
+                    const centerIdx = Math.floor(CELLS_PER_SIDE / 2); // 7 -> (8, 8)
+                    return {
+                        x: 1 + centerIdx * 2,
+                        y: 1 + centerIdx * 2
+                    };
+                }
+
+                function pixelToCell(clientX, clientY) {
+                    const rect = canvas.getBoundingClientRect();
+                    const px = (clientX - rect.left) * (canvas.width / rect.width);
+                    const py = (clientY - rect.top) * (canvas.height / rect.height);
+
+                    const cx = Math.max(0, Math.min(CELLS_PER_SIDE - 1, Math.round(((px - OFFSET) / TILE_SIZE - 1.5) / 2)));
+                    const cy = Math.max(0, Math.min(CELLS_PER_SIDE - 1, Math.round(((py - OFFSET) / TILE_SIZE - 1.5) / 2)));
+
+                    return {
+                        x: 1 + cx * 2,
+                        y: 1 + cy * 2
+                    };
+                }
+
+                let customStartCell = null;
+                let hoverCell = null;
+                let lastFrameState = null;
+
+                function resolveStartCell() {
+                    const mode = startModeSelect.value;
+                    if (mode === "center") return getCenterStartCell();
+                    if (mode === "custom" && customStartCell) return customStartCell;
+                    return getRandomStartCell();
+                }
+
+                function updateStartHint(cell) {
+                    const mode = startModeSelect.value;
+                    if (mode === "center") {
+                        startHint.textContent = `Center ${formatCellLabel(cell)}`;
+                    } else if (mode === "custom") {
+                        startHint.textContent = customStartCell
+                            ? `Cell ${formatCellLabel(cell)}`
+                            : "Click any cell on the canvas";
+                    } else {
+                        startHint.textContent = `Cell ${formatCellLabel(cell)}`;
+                    }
+                }
+
+                function buildPrimsMaze(startCell) {
+                    const grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(0));
+                    const { x: startX, y: startY } = startCell;
+
+                    const wallList = [];
+                    const steps = [];
+
+                    function collectFrontierWalls(x, y) {
+                        const added = [];
+                        for (const [dx, dy] of DIRS) {
+                            const wx = x + dx;
+                            const wy = y + dy;
+                            const nx = x + dx * 2;
+                            const ny = y + dy * 2;
+
+                            // Keep a 1-tile outer border and only add walls leading to unvisited cells
+                            if (nx >= 1 && nx < GRID_SIZE - 1 && ny >= 1 && ny < GRID_SIZE - 1 && grid[ny][nx] === 0) {
+                                wallList.push({ wx, wy, cx: nx, cy: ny });
+                                added.push({ wx, wy });
+                            }
+                        }
+                        return added;
+                    }
+
+                    grid[startY][startX] = 1;
+                    let visitedCount = 1;
+                    let rejectedCount = 0;
+
+                    const initialWalls = collectFrontierWalls(startX, startY);
+                    steps.push({
+                        type: "start",
+                        x: startX,
+                        y: startY,
+                        addedWalls: initialWalls,
+                        visitedCount,
+                        rejectedCount,
+                        frontierCount: wallList.length
+                    });
+
+                    while (wallList.length > 0) {
+                        const randIdx = Math.floor(Math.random() * wallList.length);
+                        const wall = wallList[randIdx];
+                        wallList[randIdx] = wallList[wallList.length - 1];
+                        wallList.pop();
+
+                        if (grid[wall.cy][wall.cx] === 0) {
+                            grid[wall.wy][wall.wx] = 1;
+                            grid[wall.cy][wall.cx] = 1;
+                            visitedCount++;
+
+                            const addedWalls = collectFrontierWalls(wall.cx, wall.cy);
+                            steps.push({
+                                type: "carve",
+                                wx: wall.wx,
+                                wy: wall.wy,
+                                cx: wall.cx,
+                                cy: wall.cy,
+                                addedWalls,
+                                visitedCount,
+                                rejectedCount,
+                                frontierCount: wallList.length
+                            });
+                        } else {
+                            rejectedCount++;
+                            steps.push({
+                                type: "reject",
+                                wx: wall.wx,
+                                wy: wall.wy,
+                                visitedCount,
+                                rejectedCount,
+                                frontierCount: wallList.length
+                            });
+                        }
+                    }
+
+                    return { steps, visitedCount, rejectedCount, startX, startY };
+                }
+
+                let currentMaze = buildPrimsMaze(resolveStartCell());
+                let animSpeed = parseFloat(speedSlider.value);
+                let rafId = null;
+                let hasAutoPlayed = false;
+
+                function fillTile(x, y, color) {
+                    ctx.fillStyle = color;
+                    ctx.fillRect(OFFSET + x * TILE_SIZE, OFFSET + y * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+                }
+
+                function drawHoverOutline() {
+                    if (!hoverCell || !isClickMode()) return;
+                    const hx = OFFSET + hoverCell.x * TILE_SIZE;
+                    const hy = OFFSET + hoverCell.y * TILE_SIZE;
+                    ctx.strokeStyle = "#00d4ff";
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(hx + 1, hy + 1, TILE_SIZE - 2, TILE_SIZE - 2);
+                }
+
+                function drawFrame(carved, frontierSet, activeStep, isDone) {
+                    lastFrameState = { carved, frontierSet, activeStep, isDone };
+                    ctx.fillStyle = "#000";
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                    // Draw carved passages
+                    for (let y = 0; y < GRID_SIZE; y++) {
+                        for (let x = 0; x < GRID_SIZE; x++) {
+                            if (carved[toKey(x, y)]) {
+                                fillTile(x, y, "#e0e0e0");
+                            }
+                        }
+                    }
+
+                    if (!isDone) {
+                        for (const key of frontierSet) {
+                            const x = key % GRID_SIZE;
+                            const y = Math.floor(key / GRID_SIZE);
+                            fillTile(x, y, "#ffaa00");
+                        }
+
+                        if (activeStep.type === "start") {
+                            fillTile(activeStep.x, activeStep.y, "#00ff88");
+                        } else if (activeStep.type === "carve") {
+                            fillTile(activeStep.wx, activeStep.wy, "#00ff88");
+                            fillTile(activeStep.cx, activeStep.cy, "#00ff88");
+                        } else if (activeStep.type === "reject") {
+                            fillTile(activeStep.wx, activeStep.wy, "#ff4d4d");
+                        }
+                    } else {
+                        // Keep a small green square on the start cell once finished
+                        const sx = OFFSET + currentMaze.startX * TILE_SIZE;
+                        const sy = OFFSET + currentMaze.startY * TILE_SIZE;
+                        ctx.fillStyle = "#00ff88";
+                        ctx.fillRect(sx + 4, sy + 4, TILE_SIZE - 8, TILE_SIZE - 8);
+                    }
+
+                    drawHoverOutline();
+                }
+
+                function renderCurrentState() {
+                    if (lastFrameState) {
+                        const { carved, frontierSet, activeStep, isDone } = lastFrameState;
+                        drawFrame(carved, frontierSet, activeStep, isDone);
+                    } else {
+                        ctx.fillStyle = "#000";
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+                        drawHoverOutline();
+                    }
+                }
+
+                function updateCursor() {
+                    canvas.classList.toggle("is-clickable", isClickMode());
+                    if (!isClickMode() && hoverCell) {
+                        hoverCell = null;
+                        if (rafId === null) renderCurrentState();
+                    }
+                }
+
+                function applyStep(step, carved, frontierSet) {
+                    if (step.type === "start") {
+                        carved[toKey(step.x, step.y)] = 1;
+                    } else if (step.type === "carve") {
+                        frontierSet.delete(toKey(step.wx, step.wy));
+                        carved[toKey(step.wx, step.wy)] = 1;
+                        carved[toKey(step.cx, step.cy)] = 1;
+                    } else if (step.type === "reject") {
+                        frontierSet.delete(toKey(step.wx, step.wy));
+                    }
+
+                    if (step.addedWalls) {
+                        for (const w of step.addedWalls) {
+                            frontierSet.add(toKey(w.wx, w.wy));
+                        }
+                    }
+                }
+
+                function playAnimation() {
+                    if (rafId !== null) cancelAnimationFrame(rafId);
+
+                    const { steps, visitedCount, rejectedCount, startX, startY } = currentMaze;
+                    const startLabel = formatCellLabel({ x: startX, y: startY });
+                    const carved = new Uint8Array(GRID_SIZE * GRID_SIZE);
+                    const frontierSet = new Set();
+
+                    let stepIdx = 0;
+                    let accumulator = 0;
+                    let lastTime = performance.now();
+
+                    applyStep(steps[0], carved, frontierSet);
+                    drawFrame(carved, frontierSet, steps[0], false);
+
+                    function frame(now) {
+                        const dt = Math.min(0.1, (now - lastTime) / 1000);
+                        lastTime = now;
+                        accumulator += dt * BASE_STEPS_PER_SEC * animSpeed;
+
+                        while (accumulator >= 1 && stepIdx < steps.length - 1) {
+                            accumulator -= 1;
+                            stepIdx++;
+                            applyStep(steps[stepIdx], carved, frontierSet);
+                        }
+
+                        const current = steps[stepIdx];
+                        const isDone = stepIdx >= steps.length - 1;
+
+                        drawFrame(carved, frontierSet, current, isDone);
+
+                        if (isDone) {
+                            statusEl.textContent = `Complete! Start ${startLabel} | ${visitedCount} cells | ${rejectedCount} skipped walls.`;
+                            rafId = null;
+                        } else {
+                            statusEl.textContent = `Frontier: ${current.frontierCount} | Visited: ${current.visitedCount}/${TOTAL_CELLS} | Skipped: ${current.rejectedCount}`;
+                            rafId = requestAnimationFrame(frame);
+                        }
+                    }
+
+                    rafId = requestAnimationFrame(frame);
+                }
+
+                function startNewMaze(forcedStart = null) {
+                    hasAutoPlayed = true;
+                    const startCell = forcedStart || resolveStartCell();
+
+                    if (forcedStart) {
+                        customStartCell = forcedStart;
+                        startModeSelect.value = "custom";
+                    }
+
+                    updateStartHint(startCell);
+                    currentMaze = buildPrimsMaze(startCell);
+                    playAnimation();
+                }
+
+                canvas.addEventListener("mousemove", (e) => {
+                    if (!isClickMode()) return;
+                    const nextCell = pixelToCell(e.clientX, e.clientY);
+                    if (!hoverCell || hoverCell.x !== nextCell.x || hoverCell.y !== nextCell.y) {
+                        hoverCell = nextCell;
+                        if (rafId === null) renderCurrentState();
+                    }
+                });
+
+                canvas.addEventListener("mouseleave", () => {
+                    if (!hoverCell) return;
+                    hoverCell = null;
+                    if (rafId === null) renderCurrentState();
+                });
+
+                canvas.addEventListener("click", (e) => {
+                    if (!isClickMode()) return;
+                    const clickedCell = pixelToCell(e.clientX, e.clientY);
+                    startNewMaze(clickedCell);
+                });
+
+                startModeSelect.addEventListener("change", () => {
+                    updateCursor();
+                    if (isClickMode() && !customStartCell) {
+                        startHint.textContent = "Click any cell on the canvas";
+                        statusEl.textContent = "Click any cell on the canvas to set the start cell.";
+                    } else {
+                        startNewMaze();
+                    }
+                });
+
+                speedSlider.addEventListener("input", () => {
+                    animSpeed = parseFloat(speedSlider.value);
+                    speedValue.textContent = `${animSpeed}x`;
+                });
+
+                generateBtn.addEventListener("click", () => startNewMaze());
+
+                replayBtn.addEventListener("click", () => {
+                    hasAutoPlayed = true;
+                    playAnimation();
+                });
+
+                updateCursor();
+                updateStartHint({ x: currentMaze.startX, y: currentMaze.startY });
+
+                // Start animating automatically when the user scrolls down to this section
+                if ("IntersectionObserver" in window) {
+                    const observer = new IntersectionObserver((entries) => {
+                        if (entries[0].isIntersecting && !hasAutoPlayed) {
+                            hasAutoPlayed = true;
+                            playAnimation();
+                            observer.disconnect();
+                        }
+                    }, { threshold: 0.4 });
+                    observer.observe(canvas);
+                } else {
+                    playAnimation();
+                }
+            })();
+        </script>

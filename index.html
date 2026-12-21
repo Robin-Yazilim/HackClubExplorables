@@ -161,8 +161,7 @@
         </div>
 
         <h2>What is a map generation algorithm?</h2>
-        <p>A map generation algorithm is an algorithm that creates the layout of a map in a video game. This algorithm assists designers in designing an interesting and complex environment without having to design each room and corridor. This also makes each run different.</p>
-
+        <p>A map generation algorithm is an algorithm that is used to create unique map layouts. Map generation algorithms allow game designers to create map layouts special to that one run. They also saves time because building a big map by hand could take very long and be tedious.</p>
         <h2>The BSP Generation Algorithm</h2>
 
         <div class="bsp-widget">
@@ -179,7 +178,7 @@
             </div>
         </div>
 
-        <p>The Binary Space Partitioning (BSP) map generation algorithm continuously divides the whole map area to create smaller areas known as "leaves." Then the rooms and hallways are placed in each of the leaves. The algorithm begins with a large rectangle and divides it into two smaller rectangles; either by horizontal or vertical split. this process goes on until the leaves reach a minimum size, at which room construction begins within the leaves. Finally, corridors are generated to connect the rooms, ensuring that the map is fully connected and the player can navigate between them. This algorithm is widely used for generating dungeons.</p>
+        <p>The Binary Space Partitioning (BSP) algorithm works by dividing the map into smaller rectangles. This is achieved by continuously dividing rectangles until they become small enough to fit rooms inside them. When they reach the preferred size, a room is placed inside each rectangle. Finally, a corridor is generated between each room, ensuring every room is connected and traversable for the player.</p>
 
         <h2> The Drunkard's Walk Algorithm</h2>
 

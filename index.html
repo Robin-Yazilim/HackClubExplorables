@@ -8,7 +8,7 @@
         <title>Dungeon Generator</title>
         <style>
             body {
-            background-color: rgb(116, 83, 24);
+            background-color: rgb(17, 19, 83);
             }
 
             h1 {
@@ -28,6 +28,13 @@
                 color: rgb(255, 255, 255);
                 transform: scaleX(0.85);
                 transform-origin: center;
+            }
+            h5 {
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 24px;
+                text-align: center;
+                margin-top: 200px;
+                color: rgb(255, 255, 255);
             }
             h6 {
                 font-family: 'JetBrains Mono', monospace;
@@ -149,7 +156,7 @@
         <div class="bsp-widget">
             <canvas id="bsp-canvas" class="bsp-canvas" width="500" height="500"></canvas>
             <div class="bsp-controls">
-                <button id="bsp-generate" class="bsp-btn">Generate New Dungeon</button>
+                <button id="bsp-generate" class="bsp-btn">Generate New Map</button>
             </div>
         </div>
 
@@ -224,7 +231,12 @@
                     </div>
             </div>
 
-        <p>Prim's algorithm is a maze generation algorithm that creates a maze by starting with a grid of walls and carving out passages. The algorithm begins by selecting a random starting cell and adding its walls to a list. Then, it randomly selects a wall from the list and checks if it can be carved into a passage without creating loops. If it can, the wall is removed, and the adjacent cell is added to the list of walls. This process continues until all cells have been visited, resulting in a perfect maze with no loops.</p>
+        <p>Prim's algorithm is an algorithm for generating mazes that generates a maze by taking a grid of walls and carving out passages in them. The process starts by randomly choosing one of the cells and adding the walls of that cell to a list. Thereafter, the algorithm picks up a wall at random from the list and determines whether that wall can be turned into a passage without creating any loops. Once the algorithm confirms that this is possible, the wall is deleted from the list and the neighboring cell is added to the list of walls.</p>
+        
+        <h5> Thank you for checking out my site!  </h5>
+        <p> Created for The Hack Club Explorables Challenge</p>
+        <p> Made by Robin-Yazilim</p>
+        <p>Taken inspiration from the <a href="https://ncase.me/polygons/" target="_blank" rel="noopener noreferrer">PARABLE OF THE POLYGONS</a> by Vi Hart + Nicky Case</p>
 
         <script>
             (() => {

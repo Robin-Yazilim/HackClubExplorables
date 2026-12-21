@@ -247,10 +247,10 @@
                 const ROOM_PADDING = 2;
 
                 const DIRS = [
-                    [1, 0],  // East
-                    [0, 1],  // South
-                    [-1, 0], // West
-                    [0, -1]  // North
+                    [1, 0],  
+                    [0, 1],  
+                    [-1, 0], 
+                    [0, -1]  
                 ];
 
                 const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
@@ -565,9 +565,6 @@
                     return { grid, splitSteps, roomSteps, corridorSteps };
                 }
 
-                // ==========================================
-                // 1. Top Canvas: Instant BSP Generator
-                // ==========================================
                 const mainCanvas = document.getElementById("bsp-canvas");
                 const mainCtx = mainCanvas.getContext("2d");
                 const mainBtn = document.getElementById("bsp-generate");
@@ -595,9 +592,6 @@
                 mainBtn.addEventListener("click", generateInstantDungeon);
                 generateInstantDungeon();
 
-                // ==========================================
-                // 2. BSP Section Canvas: Step-by-Step Animation
-                // ==========================================
                 const animCanvas = document.getElementById("bsp-anim-canvas");
                 const animCtx = animCanvas.getContext("2d");
                 const animStatus = document.getElementById("bsp-anim-status");
@@ -769,7 +763,6 @@
                     animSpeed = parseFloat(animSpeedSlider.value);
                     animSpeedValue.textContent = `${animSpeed}x`;
 
-                    // Immediately reschedule the active step so speed changes feel instant
                     if (animTimer !== null && activeTick) {
                         const elapsed = performance.now() - lastScheduleTime;
                         remainingBaseMs = Math.max(0, remainingBaseMs - elapsed * oldSpeed);
@@ -818,13 +811,13 @@
                 const TILE_SIZE = canvas.width / GRID_SIZE;
                 const DEFAULT_TARGET_FLOORS = 600;
                 const DEFAULT_MAX_STEPS = 5000;
-                const BASE_STEPS_PER_SEC = 120; // Animation speed at 1x
+                const BASE_STEPS_PER_SEC = 120; 
 
                 const DIRS = [
-                    [1, 0],  // East
-                    [0, 1],  // South
-                    [-1, 0], // West
-                    [0, -1]  // North
+                    [1, 0],  
+                    [0, 1],  
+                    [-1, 0], 
+                    [0, -1]  
                 ];
 
                 function getWalkConfig() {
@@ -1003,19 +996,19 @@
                 const startModeSelect = document.getElementById("prim-start-mode");
                 const startHint = document.getElementById("prim-start-hint");
 
-                // Odd grid size creates crisp alternating cells (odd indices) and walls (even indices)
-                const GRID_SIZE = 31; // 15 x 15 = 225 maze cells
+                
+                const GRID_SIZE = 31; 
                 const CELLS_PER_SIDE = (GRID_SIZE - 1) / 2;
-                const TILE_SIZE = Math.floor(canvas.width / GRID_SIZE); // 16px
-                const OFFSET = Math.floor((canvas.width - GRID_SIZE * TILE_SIZE) / 2); // 2px border
+                const TILE_SIZE = Math.floor(canvas.width / GRID_SIZE); 
+                const OFFSET = Math.floor((canvas.width - GRID_SIZE * TILE_SIZE) / 2); 
                 const TOTAL_CELLS = CELLS_PER_SIDE * CELLS_PER_SIDE;
-                const BASE_STEPS_PER_SEC = 40; // Animation speed at 1x
+                const BASE_STEPS_PER_SEC = 40; 
 
                 const DIRS = [
-                    [1, 0],  // East
-                    [0, 1],  // South
-                    [-1, 0], // West
-                    [0, -1]  // North
+                    [1, 0],  
+                    [0, 1],  
+                    [-1, 0], 
+                    [0, -1]  
                 ];
 
                 const toKey = (x, y) => y * GRID_SIZE + x;
@@ -1030,7 +1023,7 @@
                 }
 
                 function getCenterStartCell() {
-                    const centerIdx = Math.floor(CELLS_PER_SIDE / 2); // 7 -> (8, 8)
+                    const centerIdx = Math.floor(CELLS_PER_SIDE / 2); 
                     return {
                         x: 1 + centerIdx * 2,
                         y: 1 + centerIdx * 2

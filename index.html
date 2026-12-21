@@ -230,8 +230,8 @@
                     </div>
             </div>
 
-        <p>Prim's algorithm works by starting at a random cell and then adding its neighboring cells to a list. Each step it picks a random cell from the list and checks if it can be carved without creating a loop or breaking other rules. After it does the carving, it adds the neighboring cells to the list and the cycle continues. When it reaches the end of the map the edges are not able to be added to the list. This loop stops when there are no more cells to add to the list and the list is empty.</p>
-        <h5>Thank you for checking out my site! </h5>
+        <p>Prim's algorithm works by starting at a random cell and then adding its neighboring walls to a list. Each step it picks a random wall from the list and checks if it can be carved without creating a loop or breaking other rules. After it does the carving, it again adds the neighboring walls to the list and the cycle continues. When it reaches the end of the map the edges are not able to be added to the listso it stops. This loop also stops when there are no more cells to add to the list and the list is empty.</p>
+        <h5>Thank you for checking out my site!</h5>
         <p> Created for The Hack Club Explorables Challenge</p>
         <p> Made by Kerem from <a href="https://robin8263.com/" target="_blank" rel="noopener noreferrer" style="color: rgb(180, 140, 100);">Robin-Yazilim</a> </p>
         <p>Taken inspiration from the <a href="https://ncase.me/polygons/" target="_blank" rel="noopener noreferrer" style="color: rgb(180, 140, 100);">PARABLE OF THE POLYGONS</a> by Vi Hart + Nicky Case</p>
@@ -1323,9 +1323,7 @@
                     if (isClickMode() && !customStartCell) {
                         startHint.textContent = "Click any cell on the canvas";
                         statusEl.textContent = "Click any cell on the canvas to set the start cell.";
-                    } else {
-                        startNewMaze();
-                    }
+                    } 
                 });
 
                 speedSlider.addEventListener("input", () => {
